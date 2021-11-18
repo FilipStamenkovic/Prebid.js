@@ -16,17 +16,13 @@
 
     var date = new Date().getTime();
 
-    function initAdserver() {
-      if (pbjs.initAdserverSet) return;
-
+    function refreshSlots() {
       googletag.cmd.push(function () {
         pbjs.que.push(function () {
           pbjs.setTargetingForGPTAsync();
           googletag.pubads().refresh();
         });
       });
-
-      pbjs.initAdserverSet = true;
     }
 
     // Load GPT when timeout is reached.
@@ -42,22 +38,34 @@
       });
 
       var adUnits = [{
-        code: '/19968336/prebid_native_example_1',
+        code: 'div-2',
         // sizes: [[1, 1]],
         mediaTypes: {
           native: {
+            sendTargetingKeys: false,
+            adTemplate: "<h1>1st template</h1><div class=\"sponsored-post\">\r\n  <div class=\"thumbnail\" style=\"background-image: url(##hb_native_image##);\"><\/div>\r\n  <div class=\"content\">\r\n  <h1>\r\n    <a href=\"%%CLICK_URL_UNESC%%##hb_native_linkurl##\" target=\"_blank\" class=\"pb-click\">\r\n  ##hb_native_title##\r\n    <\/a>\r\n   <\/h1>\r\n    <p>##hb_native_body##<\/p>\r\n    \t<div class=\"attribution\">\r\n \t##hb_native_brand##\r\n           \t<\/div>\r\n\t<\/div>\r\n<\/div>",
+            image: {
+              required: true,
+              sizes: [3000, 2250]
+            },
+            icon: {
+              required: false,
+              sizes: [127, 83]
+            },
+            sponsoredBy: {
+              required: true
+            },
             title: {
               required: true,
               len: 800
             },
-            image: {
-              required: true,
-              sizes: [989, 742],
+            body: {
+              required: false
             },
-            sponsoredBy: {
+            cta: {
               required: true
             }
-          }
+          },
         },
         bids: [{
           bidder: 'appnexus',
@@ -69,28 +77,33 @@
 
         }]
       }, {
-        code: '/19968336/prebid_native_example_2',
+        code: 'div-2',
         // sizes: [[1, 1]],
         mediaTypes: {
           native: {
-            title: {
-              required: true,
-              len: 800
-            },
-            body: {
-              required: true
-            },
+            sendTargetingKeys: false,
+            adTemplate: "<h1>2nd template</h1><div class=\"sponsored-post\">\r\n  <div class=\"thumbnail\" style=\"background-image: url(##hb_native_image##);\"><\/div>\r\n  <div class=\"content\">\r\n  <h1>\r\n    <a href=\"%%CLICK_URL_UNESC%%##hb_native_linkurl##\" target=\"_blank\" class=\"pb-click\">\r\n  ##hb_native_title##\r\n    <\/a>\r\n   <\/h1>\r\n    <p>##hb_native_body##<\/p>\r\n    \t<div class=\"attribution\">\r\n \t##hb_native_brand##\r\n           \t<\/div>\r\n\t<\/div>\r\n<\/div>",
             image: {
               required: true,
               sizes: [3000, 2250]
-            },
-            sponsoredBy: {
-              required: true
             },
             icon: {
               required: false,
               sizes: [127, 83]
             },
+            sponsoredBy: {
+              required: true
+            },
+            title: {
+              required: true,
+              len: 800
+            },
+            body: {
+              required: false
+            },
+            cta: {
+              required: true
+            }
           }
         },
         bids: [{
@@ -117,12 +130,12 @@
           bidders: ['appnexus'],
           timeout: 1000, //default value is 1000
           adapter: 'prebidServer', //if we have any other s2s adapter, default value is s2s
-          endpoint: 'https://prebid.adnxs.com/pbs/v1/openrtb2/auction'
+          endpoint: 'http://localhost:5500/pbs/v1/openrtb2/auction'
         }
       });
       pbjs.requestBids({
         bidsBackHandler: function (bidResponses) {
-          initAdserver();
+          refreshSlots();
         }
       });
     });
@@ -134,7 +147,7 @@
     // GPT setup
     googletag.cmd.push(function () {
       // var slot1 = googletag.defineSlot('/19968336/prebid_native_example_1', [[360, 360]], 'div-1').addService(googletag.pubads());
-      // var slot2 = googletag.defineSlot('/19968336/prebid_native_example_2', 'fluid', 'div-2').addService(googletag.pubads());
+      var slot2 = googletag.defineSlot('/21793882/prebid_native_adunit_test_1', 'fluid', 'div-2').addService(googletag.pubads());
       googletag.pubads().disableInitialLoad();
       googletag.pubads().enableSingleRequest();
       googletag.enableServices();
